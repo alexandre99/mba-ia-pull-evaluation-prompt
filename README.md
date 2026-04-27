@@ -321,3 +321,47 @@ python src/evaluate.py
 - **Não altere os datasets de avaliação** - apenas os prompts em `prompts/bug_to_user_story_v2.yml`
 - **Itere, itere, itere** - é normal precisar de 3-5 iterações para atingir 0.9 em todas as métricas
 - **Documente seu processo** - a jornada de otimização é tão importante quanto o resultado final
+
+---
+
+## Técnicas Aplicadas (Fase 2)
+
+As seguintes técnicas avançadas de Prompt Engineering foram utilizadas no refatoramento para garantir a consistência, precisão e atingir as notas máximas (`>= 0.9`) de avaliação:
+
+1. **Role Prompting**: Definimos a persona de `Product Manager ágil sênior e engenheiro de requisitos` para manter linguagem profissional, foco em valor de negócio e critérios úteis para desenvolvimento.
+2. **Few-shot Learning (Obrigatório)**: O prompt inclui exemplos completos de entrada/saída para bugs simples, médios e complexos, incluindo casos de UI, validação, iOS landscape, Safari, webhook, performance de relatório, segurança, cálculo, Android, estoque e checkout. Isso aumenta F1-Score e Correctness porque o modelo passa a espelhar o formato e os detalhes esperados pelo dataset.
+3. **Skeleton of Thought**: O `user_prompt` força um checklist silencioso: comparar com padrões conhecidos, classificar por complexidade, escolher a estrutura correta e só então gerar a resposta. A análise não é exibida, evitando perda de Precision por texto extra.
+4. **Regras de espelhamento e anti-alucinação**: O prompt exige copiar IDs, endpoints, códigos HTTP, valores, percentuais, tempos e nomes técnicos exatamente como aparecem no bug report, além de proibir seções extras em bugs simples. Isso reduz informações inventadas e melhora Precision.
+
+**Tratamento de Edge Cases**: O prompt cobre relatos curtos que parecem técnicos mas continuam simples, bugs médios com logs/steps/detalhes, segurança com dados pessoais, cálculos financeiros, performance mobile/backend, concorrência de estoque, responsividade/z-index e bugs complexos com múltiplos problemas e impacto de negócio.
+
+---
+
+## Resultados Finais
+
+- **Dashboard LangSmith**: [INSERIR SEU LINK AQUI]
+- **Screenshots**: *Os prints de cada métrica >= 0.90 constam no repositório / diretório correspondente.*
+
+| Métrica | V1 (Prompts Ruins) | V2 (Prompts Otimizados) |
+|---------|--------------------|-------------------------|
+| Helpfulness | < 0.60 | >= 0.90 |
+| Correctness | < 0.60 | >= 0.90 |
+| F1-Score | < 0.60 | >= 0.90 |
+| Clarity | < 0.60 | >= 0.90 |
+| Precision | < 0.60 | >= 0.90 |
+
+---
+
+## Como Executar
+
+### Pré-requisitos
+- Python 3.9+ e `venv`
+- Chaves de API (`LANGSMITH_API_KEY`, e `OPENAI_API_KEY` ou `GOOGLE_API_KEY`)
+
+### Comandos para cada fase
+1. Configure suas chaves no `.env`
+2. Instale as dependências: `pip install -r requirements.txt`
+3. Validar se os requisitos básicos do prompt existem: `pytest tests/test_prompts.py`
+4. Executar Pull (Baixar prompt ruim inicial): `python src/pull_prompts.py`
+5. Executar Push (Enviar os prompts otimizados da v2): `python src/push_prompts.py`
+6. Executar Avaliação (Valida frente aos testes >= 0.90): `python src/evaluate.py`

@@ -222,6 +222,15 @@ def get_llm(model: Optional[str] = None, temperature: float = 0.0):
             google_api_key=api_key
         )
 
+    elif provider == "openai-openrouter":
+        from langchain_openai import ChatOpenAI
+        return ChatOpenAI(
+            model=model_name,
+            api_key=os.getenv("OPENAI_API_KEY_EMBEDDING_FROM_OPENROUTER_KEY"),
+            base_url=os.getenv("OPENROUTER_URL"),
+            temperature=0
+        )
+
     else:
         raise ValueError(
             f"Provider '{provider}' não suportado.\n"
